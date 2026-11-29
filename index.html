@@ -345,7 +345,7 @@
       <div class="tcard"><div class="body"><h3>Dukungan bulanan</h3><span class="price">mulai Rp 1 jt/bulan</span>
         <p>Untuk aplikasi yang sudah memakai DdDesignReport di produksi: pertanyaan dijawab dalam satu hari kerja, dan bug yang Anda temukan diperbaiki lebih dulu.</p></div></div>
     </div>
-    <div class="cta" style="margin-top:22px"><a class="btn primary" href="https://aufaltech.my.id/" target="_blank" rel="noopener">Hubungi lewat aufaltech.my.id →</a></div>
+    <div class="cta" style="margin-top:22px"><a class="btn primary" href="https://aufaltech.my.id/" target="_blank" rel="noopener">Hubungi lewat aufaltech.my.id →</a><a class="btn" href="cloud.html">Daftar tunggu Cloud</a></div>
   </div>
 </div>
 
@@ -915,7 +915,7 @@ curl -X POST "http://127.0.0.1:8080/render?format=pdf" \
   -H "Authorization: Bearer rahasia-panjang" \
   -d '{"template": {...}, "data": {...}}' -o report.pdf</code></pre>
       <p>Respons berisi dokumen dengan <code>Content-Type</code> yang sesuai, status 400 dengan pesan error, atau 401 bila tokennya salah. Ukuran body dibatasi 32 MB, dan koneksi yang macet diputus otomatis. Bila render yang menunggu dan berjalan sudah empat kali jumlah prosesor, render berikutnya dijawab 503 dengan <code>Retry-After: 5</code>. <code>GET /healthz</code> menjawab <code>ok</code> tanpa token untuk load balancer, dan setiap render dicatat satu baris di stderr (<code>POST /render?format=pdf 200 48213B 85ms</code>), tanpa token dan isi laporan. Body-nya sama persis dengan file JSON di setiap <a href="#data">contoh panduan</a>. Contoh siap pakai untuk PHP, Python, dan C# ada di tab masing-masing.</p>
-      <div class="notice warn">Tanpa <code>DDREPORT_TOKEN</code>, siapa pun yang bisa menjangkau port itu bisa mencetak, dan <code>ddreport -serve</code> memberi peringatan bila alamatnya terbuka ke jaringan. Dengan token, designer di <code>/</code> tetap terbuka; preview dan ekspornya memakai token dari alamat halaman: <code>http://server:8080/#token=rahasia-panjang</code>.</div>
+      <div class="notice warn">Tanpa <code>DDREPORT_TOKEN</code>, siapa pun yang bisa menjangkau port itu bisa mencetak, dan <code>ddreport -serve</code> memberi peringatan bila alamatnya terbuka ke jaringan. Dengan token, designer di <code>/</code> tetap terbuka; preview dan ekspornya memakai token dari alamat halaman: <code>http://server:8080/#token=rahasia-panjang</code>. Alamat itu tersimpan di riwayat browser beserta tokennya, jadi jangan membukanya di komputer bersama.</div>
     </div>
     <div role="tabpanel" data-panel="php">
       <p>PHP mencetak lewat server cetak <code>ddreport</code>: jalankan dulu seperti di tab <b>HTTP</b>, misalnya dengan Docker di sebelah aplikasi Anda.</p>

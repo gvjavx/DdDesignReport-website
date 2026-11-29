@@ -52,6 +52,8 @@ for (const entry of index) fs.writeFileSync(path.join(site, 'contoh', entry.id +
 fs.writeFileSync(path.join(site, 'sitemap.xml'), pages.sitemap(index))
 // the integration guide, from the library's INTEGRASI.md
 fs.writeFileSync(path.join(site, 'integrasi.html'), pages.guide(fs.readFileSync(path.join(lib, 'INTEGRASI.md'), 'utf8')))
+// the waiting list of the hosted render API
+fs.writeFileSync(path.join(site, 'cloud.html'), pages.cloud())
 
 // the small examples in the docs (examples/, written for this site): each is shown above its own JSON
 fs.mkdirSync(path.join(site, 'previews', 'examples'))

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar tunggu Cloud · DdDesignReport</title>
+<meta name="description" content="Rencana render API DdDesignReport untuk aplikasi di shared hosting: kirim template dan data lewat HTTP, terima PDF atau Excel. Belum tersedia; daftar tunggu dibuka.">
+<link rel="canonical" href="https://gvjavx.github.io/DdDesignReport-website/cloud.html">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+  :root { --bg: #fff; --soft: #f5f7fb; --text: #162033; --muted: #5b667a; --line: #e3e8f0; --accent: #2457d6; --accent-text: #fff; --code-bg: #0f172a; --code-text: #e2e8f0; color-scheme: light }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0c111b; --soft: #121a28; --text: #e6ebf4; --muted: #9aa6ba; --line: #263247; --accent: #7aa2ff; --accent-text: #0c111b; --code-bg: #070b13; --code-text: #dbe4f3; color-scheme: dark } }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px }
+  header { border-bottom: 1px solid var(--line); padding: 12px 0 }
+  header a { color: var(--text); font-weight: 700; text-decoration: none; display: inline-flex; gap: 8px; align-items: center }
+  h1 { font-size: clamp(26px, 5vw, 38px); line-height: 1.2; margin: 32px 0 8px }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 18px; max-width: 70ch }
+  .by { color: var(--muted); font-size: 14px; margin: -10px 0 16px }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px }
+  .btn { display: inline-flex; padding: 10px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); background: var(--soft); color: var(--text) }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text) }
+  .sheet { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px }
+  iframe { width: 100%; height: min(80vh, 900px); max-height: min(80vh, 900px); border: 0; border-radius: 8px; background: #fff }
+  h2 { margin: 40px 0 8px; font-size: 24px }
+  pre { background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 14px }
+  ol li { margin-bottom: 6px }
+  .others { columns: 2 180px; padding-left: 18px }
+  a { color: var(--accent) }
+  footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 20px 0; color: var(--muted); font-size: 14px }
+  .table { overflow-x: auto }
+  table { border-collapse: collapse; width: 100%; max-width: 560px }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line) }
+  th { background: var(--soft) }
+  .cta + .by { margin-top: 0 }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./"><img src="logo.svg" alt="" width="26" height="26">DdDesignReport</a></div></header>
+<main class="wrap">
+  <h1>Cetak PDF dari shared hosting, tanpa memasang apa pun</h1>
+  <p class="lead">Aplikasi Anda mengirim template dan data lewat HTTP, lalu menerima PDF, Excel, atau struk. Layanan ini <b>belum tersedia</b> dan akan dibangun bila peminatnya cukup.</p>
+  <div class="cta"><a class="btn primary" href="https://wa.me/6289679066300?text=Halo%2C%20saya%20mau%20masuk%20daftar%20tunggu%20DdDesignReport%20Cloud.%0AAplikasi%3A%0ABahasa%2Fframework%3A%0AHosting%3A%0APerkiraan%20dokumen%20per%20bulan%3A" target="_blank" rel="noopener">Daftar lewat WhatsApp</a></div>
+  <p class="by">WhatsApp terbuka dengan empat isian singkat. Mendaftar gratis dan tidak mengikat. Jawaban Anda hanya dipakai untuk merencanakan layanan ini dan mengabari Anda.</p>
+
+  <h2>Rencana harga</h2>
+  <div class="table"><table>
+    <thead><tr><th>Render per bulan</th><th>Harga per bulan</th></tr></thead>
+    <tbody>
+      <tr><td>sampai 100</td><td>gratis</td></tr>
+      <tr><td>sampai 3.000</td><td>Rp 49.000</td></tr>
+      <tr><td>sampai 30.000</td><td>Rp 199.000</td></tr>
+    </tbody>
+  </table></div>
+  <p>Harga bisa berubah sebelum layanan dibuka.</p>
+
+  <h2>Untuk siapa</h2>
+  <p>Aplikasi yang hosting-nya tidak mengizinkan binary atau Docker, misalnya PHP di shared hosting yang mematikan <code>proc_open</code>. Punya VPS? Anda tidak perlu menunggu: <a href="./#backend">jalankan server ddreport sendiri</a>, gratis dan berlisensi MIT.</p>
+  <p>Permintaannya direncanakan sama dengan server itu (<code>POST /render?format=pdf</code> dengan token), jadi template yang Anda buat sekarang tetap terpakai.</p>
+</main>
+<footer><div class="wrap">DdDesignReport, library reporting berlisensi MIT. <a href="https://github.com/gvjavx/DdDesignReport">GitHub</a></div></footer>
+</body>
+</html>

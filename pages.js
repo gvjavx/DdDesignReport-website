@@ -168,10 +168,63 @@ ${markdown(md)}
 </html>
 `
 
+// The waiting list of the hosted render API, cloud.html. The site is static: the list is the WhatsApp chat.
+const daftar = 'https://wa.me/6289679066300?text=' + encodeURIComponent(`Halo, saya mau masuk daftar tunggu DdDesignReport Cloud.
+Aplikasi:
+Bahasa/framework:
+Hosting:
+Perkiraan dokumen per bulan:`)
+
+exports.cloud = () => `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar tunggu Cloud · DdDesignReport</title>
+<meta name="description" content="Rencana render API DdDesignReport untuk aplikasi di shared hosting: kirim template dan data lewat HTTP, terima PDF atau Excel. Belum tersedia; daftar tunggu dibuka.">
+<link rel="canonical" href="${site}cloud.html">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+${css}  .table { overflow-x: auto }
+  table { border-collapse: collapse; width: 100%; max-width: 560px }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line) }
+  th { background: var(--soft) }
+  .cta + .by { margin-top: 0 }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./"><img src="logo.svg" alt="" width="26" height="26">DdDesignReport</a></div></header>
+<main class="wrap">
+  <h1>Cetak PDF dari shared hosting, tanpa memasang apa pun</h1>
+  <p class="lead">Aplikasi Anda mengirim template dan data lewat HTTP, lalu menerima PDF, Excel, atau struk. Layanan ini <b>belum tersedia</b> dan akan dibangun bila peminatnya cukup.</p>
+  <div class="cta"><a class="btn primary" href="${esc(daftar)}" target="_blank" rel="noopener">Daftar lewat WhatsApp</a></div>
+  <p class="by">WhatsApp terbuka dengan empat isian singkat. Mendaftar gratis dan tidak mengikat. Jawaban Anda hanya dipakai untuk merencanakan layanan ini dan mengabari Anda.</p>
+
+  <h2>Rencana harga</h2>
+  <div class="table"><table>
+    <thead><tr><th>Render per bulan</th><th>Harga per bulan</th></tr></thead>
+    <tbody>
+      <tr><td>sampai 100</td><td>gratis</td></tr>
+      <tr><td>sampai 3.000</td><td>Rp 49.000</td></tr>
+      <tr><td>sampai 30.000</td><td>Rp 199.000</td></tr>
+    </tbody>
+  </table></div>
+  <p>Harga bisa berubah sebelum layanan dibuka.</p>
+
+  <h2>Untuk siapa</h2>
+  <p>Aplikasi yang hosting-nya tidak mengizinkan binary atau Docker, misalnya PHP di shared hosting yang mematikan <code>proc_open</code>. Punya VPS? Anda tidak perlu menunggu: <a href="./#backend">jalankan server ddreport sendiri</a>, gratis dan berlisensi MIT.</p>
+  <p>Permintaannya direncanakan sama dengan server itu (<code>POST /render?format=pdf</code> dengan token), jadi template yang Anda buat sekarang tetap terpakai.</p>
+</main>
+<footer><div class="wrap">DdDesignReport, library reporting berlisensi MIT. <a href="https://github.com/gvjavx/DdDesignReport">GitHub</a></div></footer>
+</body>
+</html>
+`
+
 exports.sitemap = all => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${site}</loc></url>
   <url><loc>${site}integrasi.html</loc></url>
+  <url><loc>${site}cloud.html</loc></url>
 ${all.map(t => `  <url><loc>${site}contoh/${esc(t.id)}.html</loc></url>`).join('\n')}
 </urlset>
 `
