@@ -54,6 +54,8 @@ fs.writeFileSync(path.join(site, 'sitemap.xml'), pages.sitemap(index))
 fs.writeFileSync(path.join(site, 'integrasi.html'), pages.guide(fs.readFileSync(path.join(lib, 'INTEGRASI.md'), 'utf8')))
 // the waiting list of the hosted render API
 fs.writeFileSync(path.join(site, 'cloud.html'), pages.cloud())
+// the JasperReports migration guide
+fs.writeFileSync(path.join(site, 'migrasi-jasper.html'), pages.jasper())
 
 // the small examples in the docs (examples/, written for this site): each is shown above its own JSON
 fs.mkdirSync(path.join(site, 'previews', 'examples'))

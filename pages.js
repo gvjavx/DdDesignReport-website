@@ -220,11 +220,110 @@ ${css}  .table { overflow-x: auto }
 </html>
 `
 
+// The JasperReports (.jrxml) migration guide, migrasi-jasper.html.
+exports.jasper = () => `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migrasi dari JasperReports · DdDesignReport</title>
+<meta name="description" content="Pindahkan laporan JasperReports (.jrxml) ke template JSON DdDesignReport: bagian yang ikut, bagian yang dilewati atau perlu disesuaikan, cara impor lewat CLI, Go, dan HTTP, serta pemeriksaan hasil cetak.">
+<link rel="canonical" href="${site}migrasi-jasper.html">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+${css}  h3 { margin: 28px 0 6px; font-size: 19px }
+  :not(pre) > code { background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; font-size: .9em; overflow-wrap: anywhere }
+  .table { overflow-x: auto }
+  table { border-collapse: collapse; width: 100%; font-size: 15px }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line) }
+  th { background: var(--soft) }
+  ul li { margin-bottom: 6px }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./"><img src="logo.svg" alt="" width="26" height="26">DdDesignReport</a></div></header>
+<main class="wrap">
+  <h1>Migrasi dari JasperReports</h1>
+  <p class="lead">File <code>.jrxml</code> dapat dibaca menjadi template JSON DdDesignReport. Bagian yang tidak punya padanan dicatat saat impor agar bisa diperiksa dan disesuaikan di designer.</p>
+
+  <h2>Cara mengimpor</h2>
+  <h3>CLI</h3>
+  <p>Binary <code>ddreport</code> membaca <code>.jrxml</code> dari stdin, menulis template JSON ke stdout, dan mencetak setiap catatan (<code>note: ...</code>) ke stderr.</p>
+<pre><code>ddreport -from-jrxml &lt; report.jrxml &gt; template.json</code></pre>
+
+  <h3>Go</h3>
+  <p>Fungsi <code>ddreport.FromJRXML</code> mengembalikan JSON template, daftar catatan (<code>notes</code>), dan error bila XML tidak valid atau elemen akarnya bukan <code>&lt;jasperReport&gt;</code>.</p>
+<pre><code>template, notes, err := ddreport.FromJRXML(jrxmlBytes)</code></pre>
+
+  <h3>HTTP</h3>
+  <p>Saat menjalankan <code>ddreport -serve</code>, endpoint <code>POST /import/jrxml</code> menerima isi file <code>.jrxml</code> mentah di body (batas ukuran 32 MB) dan menjawab JSON <code>{"template": ..., "notes": [...]}</code> (atau status 400 jika gagal). Bila <code>DDREPORT_TOKEN</code> diisi, kirim header <code>Authorization: Bearer &lt;token&gt;</code>; tanpa token, server hanya melayani <code>localhost</code> dan alamat IP tanpa header <code>Origin</code> situs lain.</p>
+<pre><code>curl -X POST "http://127.0.0.1:8080/import/jrxml" --data-binary @report.jrxml
+# dengan DDREPORT_TOKEN:
+curl -X POST "http://127.0.0.1:8080/import/jrxml" -H "Authorization: Bearer rahasia-panjang" --data-binary @report.jrxml</code></pre>
+
+  <h3>Designer standalone</h3>
+  <p>Pada designer yang dijalankan lewat <code>ddreport -serve</code>, tombol <b>Open…</b> menerima file <code>.jrxml</code>, mengirimkannya ke <code>POST /import/jrxml</code>, memuat template ke kanvas, dan menampilkan isi <code>notes</code> di bilah pesan bila ada bagian yang tidak ikut.</p>
+
+  <h2>Bagian <code>.jrxml</code> yang ikut</h2>
+  <div class="table"><table>
+    <thead><tr><th>Bagian di <code>.jrxml</code></th><th>Hasil di template DdDesignReport</th></tr></thead>
+    <tbody>
+      <tr><td>Halaman &amp; margin</td><td><code>pageWidth</code>, <code>pageHeight</code>, <code>topMargin</code>, <code>rightMargin</code>, <code>bottomMargin</code>, <code>leftMargin</code> menjadi <code>page</code> (default 595 × 842 bila <code>pageWidth</code> 0); <code>dataKey</code> diset ke <code>"rows"</code>.</td></tr>
+      <tr><td>Band</td><td><code>pageHeader</code> → <code>header</code>; <code>title</code> → <code>header</code> dengan <code>"pages": "first"</code> bila tidak ada <code>pageHeader</code>, atau ditumpuk di atas <code>header</code> dengan <code>showIf: "page = 1"</code> bila <code>pageHeader</code> ada; <code>columnHeader</code> → <code>columnHeader</code>; semua <code>&lt;band&gt;</code> di <code>detail</code> digabung berurutan ke <code>detail</code>; <code>pageFooter</code> → <code>footer</code>; <code>lastPageFooter</code> → <code>footer</code> dengan <code>"pages": "last"</code> bila tidak ada <code>pageFooter</code>; <code>summary</code> → <code>summary</code> (<code>isSummaryNewPage="true"</code> menjadi <code>"newPage": true</code>).</td></tr>
+      <tr><td>Grup &amp; urutan</td><td><code>&lt;group&gt;</code> pada satu <code>$F{...}</code> atau <code>$P{...}</code> sampai 6 tingkat → <code>groupBy</code> beserta <code>groupHeader</code>/<code>groupFooter</code> (sampai <code>groupHeader6</code>/<code>groupFooter6</code>); <code>isStartNewPage="true"</code> pada grup pertama menjadi <code>groupPageBreak: true</code>. <code>&lt;sortField&gt;</code> → <code>sortBy</code> (awalan <code>-</code> untuk <code>Descending</code>).</td></tr>
+      <tr><td>Field &amp; parameter</td><td><code>&lt;field&gt;</code> memakai <code>&lt;fieldDescription&gt;</code> (selama tidak memuat <code>$</code>, <code>[</code>, <code>]</code>, <code>(</code>, <code>)</code>) atau atribut <code>name</code>; <code>&lt;parameter&gt;</code> memakai <code>&lt;parameterDescription&gt;</code> bila berbentuk path (huruf, angka, <code>_</code>, <code>.</code>).</td></tr>
+      <tr><td>Teks (<code>staticText</code>, <code>textField</code>)</td><td>Menjadi elemen <code>text</code> dengan posisi, ukuran, <code>forecolor</code>, <code>backcolor</code> (saat <code>mode="Opaque"</code>), garis <code>&lt;box&gt;</code> paling tebal, perataan mendatar/tegak, <code>fontName</code>, <code>size</code>, <code>isBold</code>, <code>isItalic</code>, <code>isUnderline</code>, <code>markup="styled"</code> (<code>&lt;style&gt;</code> bold/italic/underline menjadi <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>), dan <code>textAdjust="StretchHeight"</code> atau <code>isStretchWithOverflow="true"</code> menjadi <code>grow: true</code>. <code>SansSerif</code>/<code>Arial</code>/<code>Helvetica</code>/<code>DejaVu Sans</code> memakai font default; <code>Serif</code>/<code>Times New Roman</code>/<code>DejaVu Serif</code> → <code>Times</code>; <code>Monospaced</code>/<code>Courier New</code>/<code>DejaVu Sans Mono</code> → <code>Courier</code>; nama font lain dipertahankan. Properti tersebut hanya berlaku bila ditulis langsung pada elemennya, bukan lewat <code>&lt;style&gt;</code>.</td></tr>
+      <tr><td>Ekspresi &amp; <code>pattern</code></td><td>Gabungan string literal (<code>+</code>), <code>$F{...}</code>, <code>$P{...}</code>, <code>$V{PAGE_NUMBER}</code> (<code>pages</code> saat <code>evaluationTime="Report"</code>, selainnya <code>page</code>), <code>$V{CURRENT_PAGE}</code>, <code>$V{MASTER_CURRENT_PAGE}</code>, <code>$V{MASTER_TOTAL_PAGES}</code>, <code>$V{REPORT_COUNT}</code> atau variabel <code>*_COUNT</code> (<code>index</code>), <code>new java.util.Date()</code> (<code>now</code>), variabel <code>Sum</code>/<code>Average</code>/<code>Lowest</code>/<code>Highest</code>/<code>Count</code> (<code>sum</code>/<code>avg</code>/<code>min</code>/<code>max</code>/<code>count()</code>), aritmetika (<code>+ - * /</code>), perbandingan (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>), logika (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>), dan <code>kondisi ? a : b</code> (<code>if(...)</code>). <code>pattern</code> berisi <code>#</code> atau <code>0</code> menjadi jumlah desimal <code>:N</code>; <code>pattern</code> lain menjadi format tanggal <code>:pola</code>.</td></tr>
+      <tr><td><code>printWhenExpression</code></td><td>Menjadi <code>showIf</code> bila berupa kondisi sederhana atas field/parameter (boleh dibungkus <code>new Boolean(...)</code> atau <code>Boolean.valueOf(...)</code>, tanpa <code>$V{...}</code>, <code>!</code>, <code>?</code>, <code>{</code>, <code>}</code>, <code>;</code>, atau <code>.equals</code>).</td></tr>
+      <tr><td>Bentuk &amp; frame</td><td><code>rectangle</code> → <code>rect</code>; <code>line</code> → <code>line</code> (termasuk garis miring, <code>direction="BottomUp"</code> menjadi <code>slope: "up"</code>); isi <code>frame</code> diekstrak dengan koordinat relatif dan border/warnanya menjadi <code>rect</code> di belakang isinya.</td></tr>
+      <tr><td>Gambar &amp; barcode</td><td><code>&lt;image&gt;</code> dengan Base64 literal (<code>decode("...")</code>, PNG atau JPEG) atau field/parameter (<code>decode($F{...})</code>) → <code>image</code>; <code>&lt;jr:QRCode&gt;</code> dan <code>&lt;jr:Code128&gt;</code> → <code>barcode</code> (<code>qr</code> / <code>code128</code>).</td></tr>
+      <tr><td>Chart</td><td><code>barChart</code>, <code>bar3DChart</code>, <code>stackedBarChart</code>, <code>stackedBar3DChart</code> (<code>bar</code>, atau <code>hbar</code> jika <code>orientation="Horizontal"</code>), <code>lineChart</code> (<code>line</code>), dan <code>pieChart</code>/<code>pie3DChart</code> (<code>pie</code>) dengan kategori satu field/parameter dan nilai ekspresi yang didukung.</td></tr>
+      <tr><td>List &amp; crosstab</td><td><code>&lt;jr:list&gt;</code> → <code>subreport</code> dengan <code>data</code> dari field/parameter pertama (selain <code>$V{}</code> dan <code>REPORT_*</code>) pada <code>dataSourceExpression</code> dan <code>detail</code> dari <code>jr:listContents</code>. <code>&lt;crosstab&gt;</code> → <code>crosstab</code> memakai <code>rowGroup</code> pertama, <code>columnGroup</code> pertama, dan <code>measure</code> pertama (<code>Sum</code>, <code>Average</code>, <code>Lowest</code>, <code>Highest</code>, <code>Count</code>, <code>DistinctCount</code>).</td></tr>
+    </tbody>
+  </table></div>
+  <p>File <code>.jrxml</code> yang dibuat DdDesignReport (<code>ToJRXML</code> / <code>-format jrxml</code>) juga menyimpan properti <code>ddreport.*</code> sehingga kembali menjadi template semula saat dibaca dengan <code>FromJRXML</code>.</p>
+
+  <h2>Bagian yang tidak ikut dan perlakuannya</h2>
+  <ul>
+    <li><b>Band <code>columnFooter</code>, <code>background</code>, dan <code>noData</code></b> dilewati dan dicatat di <code>notes</code>. Jika <code>pageFooter</code> dan <code>lastPageFooter</code> sama-sama ada, <code>lastPageFooter</code> dilewati dan dicatat di <code>notes</code>.</li>
+    <li><b>Band <code>title</code> bersama <code>pageHeader</code></b> tetap digabung di atas <code>header</code> dengan <code>showIf: "page = 1"</code>, sehingga pada halaman kedua dan seterusnya ruangnya di atas <code>header</code> tetap kosong; hal ini dicatat di <code>notes</code>.</li>
+    <li><b>Grup lebih dari 6 tingkat atau bukan satu field</b> dilewati dan dicatat di <code>notes</code>.</li>
+    <li><b>Ekspresi Java/Groovy lain</b> (seperti method <code>.substring(...)</code>, variabel di luar daftar di atas, atau penggabungan teks di dalam satu ekspresi nilai) disimpan apa adanya di dalam <code>[kurung siku]</code> dan dicatat di <code>notes</code> agar bisa diganti placeholder DdDesignReport.</li>
+    <li><b><code>printWhenExpression</code> kompleks</b> (memakai <code>$V{...}</code>, <code>.equals</code>, <code>!</code>, <code>?</code>, <code>{</code>, <code>}</code>, atau <code>;</code>) dilewati sehingga elemen tetap tercetak tanpa <code>showIf</code>, dan dicatat di <code>notes</code>.</li>
+    <li><b>Gambar dari file atau ekspresi lain</b> dibuat dengan <code>src</code> kosong (<code>""</code>) dan dicatat di <code>notes</code> untuk dipilih ulang di designer.</li>
+    <li><b><code>&lt;subreport&gt;</code> ke file <code>.jrxml</code> terpisah</b> tidak membaca file tujuan; elemennya menjadi <code>subreport</code> kosong (dengan <code>data</code> dari <code>dataSourceExpression</code> bila ada) dan dicatat di <code>notes</code> agar file sub-laporan diimpor terpisah lalu band-nya disalin. Jika <code>&lt;jr:list&gt;</code> atau <code>&lt;subreport&gt;</code> tidak menyebut field/parameter pada <code>dataSourceExpression</code>, <code>data</code> dibiarkan kosong dan dicatat di <code>notes</code>.</li>
+    <li><b><code>&lt;ellipse&gt;</code></b> diubah menjadi kotak (<code>rect</code>) dan dicatat di <code>notes</code>.</li>
+    <li><b>Chart yang kategori atau nilainya di luar pola yang didukung</b> dibuat tanpa isian field tersebut dan dicatat di <code>notes</code> untuk dipilih ulang di designer. Jenis chart lain dilewati dan dicatat di <code>notes</code>.</li>
+    <li><b>Crosstab multi-grup atau ekspresi lain</b>: bila ada lebih dari satu <code>rowGroup</code>, <code>columnGroup</code>, atau <code>measure</code>, hanya yang pertama yang dipakai dan dicatat di <code>notes</code>. Jika grup tidak berupa satu field/parameter atau perhitungan di luar <code>Sum</code>, <code>Average</code>, <code>Lowest</code>, <code>Highest</code>, <code>Count</code>, <code>DistinctCount</code>, seluruh crosstab dilewati dan dicatat di <code>notes</code>.</li>
+    <li><b>Komponen dan elemen lain</b> di luar daftar di atas (termasuk <code>&lt;componentElement&gt;</code> selain <code>list</code>, <code>QRCode</code>, dan <code>Code128</code>) dilewati dan dicatat di <code>notes</code>.</li>
+    <li><b>Query SQL (<code>&lt;queryString&gt;</code>)</b> tidak dibaca oleh <code>FromJRXML</code>; template memakai <code>dataKey: "rows"</code> dan menerima data JSON dari backend Anda.</li>
+    <li><b><code>&lt;style&gt;</code> bernama (atribut <code>style=</code>, <code>isDefault</code>)</b> tidak diterapkan dan dicatat di <code>notes</code>, sehingga font, ukuran, warna, dan border darinya harus diatur ulang.</li>
+    <li><b>Tata letak multi-kolom (<code>columnCount &gt; 1</code>)</b> dijadikan satu kolom dan dicatat di <code>notes</code>.</li>
+    <li><b>Format JasperReports 7 (<code>&lt;element kind="..."&gt;</code>)</b> tidak dibaca; elemennya tidak ikut dan dicatat di <code>notes</code>.</li>
+  </ul>
+
+  <h2>Checklist membandingkan hasil cetak</h2>
+  <ol>
+    <li>Periksa seluruh pesan di <code>notes</code> (atau stderr pada <code>-from-jrxml</code>), lalu cari <code>[</code> di template JSON untuk mengganti ekspresi Java yang tersimpan dalam tanda kurung siku.</li>
+    <li>Lengkapi elemen yang kosong atau dilewati: pilih ulang gambar yang semula dari file (<code>src: ""</code>), impor file <code>.jrxml</code> sub-laporan secara terpisah lalu salin band-nya, dan pindahkan isi <code>columnFooter</code> atau <code>lastPageFooter</code> bila dilewati.</li>
+    <li>Siapkan JSON contoh dengan kunci <code>rows</code> dan field sesuai nama/<code>fieldDescription</code>, lalu uji cetak dengan <code>DDREPORT_STRICT=1</code> (atau <code>ddreport.Missing</code> di Go) agar field yang belum cocok langsung dilaporkan, bukan tercetak kosong.</li>
+    <li>Set <code>thousands</code>, <code>decimal</code>, dan <code>locale</code> bila format angka atau tanggal bukan bawaan (<code>,</code>, <code>.</code>, Inggris). Bila <code>.jrxml</code> memakai nama font di luar <code>Helvetica</code>/<code>Times</code>/<code>Courier</code>, daftarkan file <code>.ttf</code>-nya lewat <code>DDREPORT_FONTS</code> atau <code>ddreport.AddFonts</code> sebelum membandingkan PDF.</li>
+    <li>Bandingkan PDF hasil cetak dengan PDF dari JasperReports untuk data sedikit dan banyak: periksa pembungkusan teks panjang (<code>grow</code>), posisi elemen di bawah <code>title</code> + <code>pageHeader</code> pada halaman 2+, urutan <code>sortBy</code>, pengelompokan <code>groupBy</code>, serta nilai agregat per grup.</li>
+  </ol>
+
+  <p>Ingin laporan <code>.jrxml</code> dipindahkan dan diperiksa hasil cetaknya satu per satu? Lihat <a href="./#jasa">jasa migrasi dari JasperReports</a>.</p>
+</main>
+<footer><div class="wrap">DdDesignReport, library reporting berlisensi MIT. <a href="https://github.com/gvjavx/DdDesignReport">GitHub</a></div></footer>
+</body>
+</html>
+`
+
 exports.sitemap = all => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${site}</loc></url>
   <url><loc>${site}integrasi.html</loc></url>
   <url><loc>${site}cloud.html</loc></url>
+  <url><loc>${site}migrasi-jasper.html</loc></url>
 ${all.map(t => `  <url><loc>${site}contoh/${esc(t.id)}.html</loc></url>`).join('\n')}
 </urlset>
 `
