@@ -1233,6 +1233,10 @@ java -cp out DdReportTest             # wrapper Java</code></pre>
 <section id="versi">
   <h2>Riwayat versi</h2>
   <p>Daftar lengkapnya ada di <a href="https://github.com/gvjavx/DdDesignReport/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <h3>0.4.8 · 30 Nov 2026</h3>
+  <ul>
+    <li><b>Keamanan:</b> image Docker dibangun dengan Go 1.26.11, yang menutup GO-2026-6859 di <code>net/http</code>. Perbarui bila menjalankan image 0.4.5 sampai 0.4.7; binary dan paket Node.js/Java tidak terkena.</li>
+  </ul>
   <h3>0.4.7 · 30 Nov 2026</h3>
   <ul>
     <li><b>Impor JasperReports:</b> named style, laporan multi-kolom (<code>columnCount</code>), dan format JasperReports 7 kini dicatat sebagai bagian yang tidak ikut. Sebelumnya dua yang pertama hilang tanpa catatan. Lihat <a href="migrasi-jasper.html">Migrasi dari JasperReports</a>.</li>
