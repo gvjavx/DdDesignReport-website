@@ -936,6 +936,7 @@ $pdf = Http::withToken(env('DDREPORT_TOKEN'))
     -&gt;post('http://localhost:8080/render?format=pdf', ['template' =&gt; $template, 'data' =&gt; $data])
     -&gt;throw()-&gt;body();</code></pre>
       <p>Template boleh dibaca dengan <code>json_decode($json, true)</code>: <code>[]</code> yang ditulis PHP untuk objek kosong dibaca sebagai objek kosong.</p>
+      <p>Contoh lengkap dari nol, dengan template kuitansi dan terbilang: <a href="kuitansi-terbilang-laravel.html">Kuitansi dengan terbilang di Laravel, 10 menit</a>.</p>
     </div>
     <div role="tabpanel" data-panel="python">
       <p>Python mencetak lewat server cetak <code>ddreport</code>: jalankan dulu seperti di tab <b>HTTP</b>.</p>

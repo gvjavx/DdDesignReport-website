@@ -56,6 +56,8 @@ fs.writeFileSync(path.join(site, 'integrasi.html'), pages.guide(fs.readFileSync(
 fs.writeFileSync(path.join(site, 'cloud.html'), pages.cloud())
 // the JasperReports migration guide
 fs.writeFileSync(path.join(site, 'migrasi-jasper.html'), pages.jasper())
+// the articles, from artikel/*.md
+for (const a of pages.articles) fs.writeFileSync(path.join(site, a.file), pages.article(fs.readFileSync(path.join(site, 'artikel', a.file.replace(/html$/, 'md')), 'utf8'), a))
 
 // the small examples in the docs (examples/, written for this site): each is shown above its own JSON
 fs.mkdirSync(path.join(site, 'previews', 'examples'))

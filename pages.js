@@ -140,14 +140,15 @@ function markdown(md) {
   return out.join('\n')
 }
 
-exports.guide = md => `<!doctype html>
+// a page made from a Markdown file: the integration guide, and articles
+const mdPage = (md, file, title, description) => `<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Integrasi dalam 10 menit · DdDesignReport</title>
-<meta name="description" content="Pasang designer laporan di aplikasi Anda: template per pelanggan, bentuk data, render PDF dan Excel dari Node.js atau Laravel, cetak struk ESC/POS, dan masalah yang sering muncul.">
-<link rel="canonical" href="${site}integrasi.html">
+<title>${esc(title)} · DdDesignReport</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${site}${file}">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
 ${css}  h3 { margin: 28px 0 6px; font-size: 19px }
@@ -167,6 +168,14 @@ ${markdown(md)}
 </body>
 </html>
 `
+
+exports.guide = md => mdPage(md, "integrasi.html", "Integrasi dalam 10 menit", "Pasang designer laporan di aplikasi Anda: template per pelanggan, bentuk data, render PDF dan Excel dari Node.js atau Laravel, cetak struk ESC/POS, dan masalah yang sering muncul.")
+
+// articles: artikel/<name>.md becomes <name>.html; the first heading is the title
+exports.articles = [
+  { file: "kuitansi-terbilang-laravel.html", description: "Cetak kuitansi PDF A5 dengan terbilang dari Laravel lewat HTTP, tanpa paket PHP tambahan, dan ubah tata letaknya di designer." },
+]
+exports.article = (md, a) => mdPage(md, a.file, md.match(/^# (.+)$/m)[1], a.description)
 
 // The waiting list of the hosted render API, cloud.html. The site is static: the list is the WhatsApp chat.
 const daftar = 'https://wa.me/6289679066300?text=' + encodeURIComponent(`Halo, saya mau masuk daftar tunggu DdDesignReport Cloud.
@@ -325,6 +334,7 @@ exports.sitemap = all => `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${site}integrasi.html</loc></url>
   <url><loc>${site}cloud.html</loc></url>
   <url><loc>${site}migrasi-jasper.html</loc></url>
+${exports.articles.map(a => `  <url><loc>${site}${a.file}</loc></url>`).join('\n')}
 ${all.map(t => `  <url><loc>${site}contoh/${esc(t.id)}.html</loc></url>`).join('\n')}
 </urlset>
 `
