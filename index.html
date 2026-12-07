@@ -864,12 +864,12 @@ pdf, err := ddreport.Render(template, data, "pdf")</code></pre>
 <pre><code>&lt;dependency&gt;
   &lt;groupId&gt;io.github.gvjavx&lt;/groupId&gt;
   &lt;artifactId&gt;ddreport&lt;/artifactId&gt;
-  &lt;version&gt;0.4.6&lt;/version&gt;
+  &lt;version&gt;0.4.9&lt;/version&gt;
 &lt;/dependency&gt;
 &lt;dependency&gt;
   &lt;groupId&gt;io.github.gvjavx&lt;/groupId&gt;
   &lt;artifactId&gt;ddreport&lt;/artifactId&gt;
-  &lt;version&gt;0.4.6&lt;/version&gt;
+  &lt;version&gt;0.4.9&lt;/version&gt;
   &lt;classifier&gt;linux-x64&lt;/classifier&gt;
 &lt;/dependency&gt;</code></pre>
 <pre><code>import io.ddreport.DdReport;
@@ -884,7 +884,7 @@ Files.write(Path.of("report.pdf"), pdf);</code></pre>
       <p>Beberapa thread memakai satu <code>Renderer</code> secara bergantian; untuk mencetak paralel, buat satu per thread. Laporan yang gagal atau terlalu lama hanya menggagalkan laporan itu sendiri.</p>
     </div>
     <div role="tabpanel" data-panel="kotlin">
-      <p>Kotlin memakai class Java yang sama dari Maven Central: <code>implementation("io.github.gvjavx:ddreport:0.4.6")</code> dan <code>runtimeOnly("io.github.gvjavx:ddreport:0.4.6:linux-x64")</code>, dengan classifier untuk sistem tempat aplikasi berjalan.</p>
+      <p>Kotlin memakai class Java yang sama dari Maven Central: <code>implementation("io.github.gvjavx:ddreport:0.4.9")</code> dan <code>runtimeOnly("io.github.gvjavx:ddreport:0.4.9:linux-x64")</code>, dengan classifier untuk sistem tempat aplikasi berjalan.</p>
 <pre><code>import io.ddreport.DdReport
 
 val xlsx = DdReport.render(templateJson, dataJson, "xlsx")
@@ -1233,6 +1233,12 @@ java -cp out DdReportTest             # wrapper Java</code></pre>
 <section id="versi">
   <h2>Riwayat versi</h2>
   <p>Daftar lengkapnya ada di <a href="https://github.com/gvjavx/DdDesignReport/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+  <h3>0.4.9 · 7 Des 2026</h3>
+  <ul>
+    <li><b>Impor JasperReports 7:</b> file <code>.jrxml</code> dari Jaspersoft Studio 7 (<code>&lt;element kind="..."&gt;</code>) kini dibaca seperti format JasperReports 6. Sebelumnya semua elemennya dilewati.</li>
+    <li><b>Style ikut diimpor:</b> font, ukuran, tebal/miring, warna, latar, perataan, garis, dan format angka diambil dari <code>&lt;style&gt;</code> elemen, style induknya, atau style bawaan. <code>conditionalStyle</code> tetap dicatat sebagai tidak ikut.</li>
+    <li><b>Perbaikan impor:</b> <code>printWhenExpression</code> dengan <code>%</code> dicatat dan dilewati; sebelumnya elemennya tercetak di setiap baris. Garis frame tidak lagi dicatat sebagai elemen yang dilewati.</li>
+  </ul>
   <h3>0.4.8 · 30 Nov 2026</h3>
   <ul>
     <li><b>Keamanan:</b> image Docker dibangun dengan Go 1.26.11, yang menutup GO-2026-6859 di <code>net/http</code>. Perbarui bila menjalankan image 0.4.5 sampai 0.4.7; binary dan paket Node.js/Java tidak terkena.</li>
